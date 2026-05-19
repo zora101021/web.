@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitBalance AI Web</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f5f7fa;
+      display: flex;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      padding: 30px 20px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #4CAF50;
+      margin-bottom: 40px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .menu-item {
+      padding: 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .menu-item:hover {
+      background: #f1f5f9;
+    }
+
+    .menu-item.active {
+      background: #4CAF50;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .topbar h1 {
+      font-size: 32px;
+    }
+
+    .user-box {
+      background: white;
+      padding: 10px 18px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+
+    .status-card {
+      background: linear-gradient(135deg, #4CAF50, #2E7D32);
+      color: white;
+    }
+
+    .status-card h2 {
+      font-size: 48px;
+      margin: 12px 0;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .chart {
+      height: 260px;
+      border-radius: 20px;
+      border: 2px dashed #4CAF50;
+      background: linear-gradient(to top, #e8f5e9, white);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #4CAF50;
+      font-size: 20px;
+    }
+
+    .analysis-text {
+      line-height: 1.8;
+      color: #555;
+    }
+
+    .action-box {
+      background: #FFF3E0;
+      border-radius: 16px;
+      padding: 18px;
+      line-height: 2;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    input, select {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #ddd;
+      outline: none;
+    }
+
+    textarea {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #ddd;
+      resize: none;
+      min-height: 100px;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #43A047;
+    }
+
+    /* AI Chat */
+    .chat-box {
+      height: 300px;
+      overflow-y: auto;
+      background: #f3f4f6;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .message {
+      margin-bottom: 16px;
+    }
+
+    .message.user {
+      text-align: right;
+    }
+
+    .bubble {
+      display: inline-block;
+      padding: 12px 16px;
+      border-radius: 16px;
+      max-width: 70%;
+    }
+
+    .bubble.user {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .bubble.ai {
+      background: white;
+    }
+
+    /* Profile */
+    .profile {
+      text-align: center;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #4CAF50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 42px;
+      margin: 0 auto 20px;
+    }
+
+    .profile h2 {
+      margin-bottom: 10px;
+    }
+
+    .profile p {
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">FitBalance AI</div>
+
+    <div class="menu">
+      <div class="menu-item active" onclick="showPage('dashboard', this)">🏠 Dashboard</div>
+      <div class="menu-item" onclick="showPage('login', this)">🔐 登入</div>
+      <div class="menu-item" onclick="showPage('analysis', this)">📊 分析</div>
+      <div class="menu-item" onclick="showPage('predict', this)">🔮 預測</div>
+      <div class="menu-item" onclick="showPage('coach', this)">🤖 AI 教練</div>
+      <div class="menu-item" onclick="showPage('profile', this)">👤 我的</div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="page active-page">
+
+      <div class="topbar">
+        <h1>Dashboard</h1>
+        <div class="user-box">👤 使用者</div>
+      </div>
+
+      <div class="grid">
+
+        <div class="card status-card">
+          <div>目前體重</div>
+          <h2>69.8 kg</h2>
+          <p>🔥 減脂進行中（狀態良好）</p>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🤖 AI 分析摘要</div>
+          <div class="analysis-text">
+            你目前熱量控制良好，體重穩定下降中。
+            建議增加每日活動量提升燃脂效率。
+          </div>
+        </div>
+
+        <div class="card full-width">
+          <div class="section-title">📈 體重趨勢圖</div>
+          <div class="chart">體重趨勢圖（過去＋預測）</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🎯 今日建議</div>
+          <div class="action-box">
+            • 每日減少 150 kcal<br>
+            • 快走 20 分鐘<br>
+            • 增加蛋白質攝取
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Login -->
+    <div id="login" class="page">
+
+      <div class="topbar">
+        <h1>登入 / 註冊</h1>
+      </div>
+
+      <div class="card">
+
+        <div class="section-title">🔐 登入系統</div>
+
+        <div class="form-grid">
+
+          <div class="input-group">
+            <label>Email</label>
+            <input type="email" placeholder="輸入 Email">
+          </div>
+
+          <div class="input-group">
+            <label>密碼</label>
+            <input type="password" placeholder="輸入密碼">
+          </div>
+
+        </div>
+
+        <button>登入</button>
+
+        <div style="height:30px"></div>
+
+        <div class="section-title">📝 建立帳號</div>
+
+        <div class="form-grid">
+
+          <div class="input-group">
+            <label>姓名</label>
+            <input type="text" placeholder="輸入姓名">
+          </div>
+
+          <div class="input-group">
+            <label>年齡</label>
+            <input type="number" placeholder="輸入年齡">
+          </div>
+
+          <div class="input-group">
+            <label>身高(cm)</label>
+            <input type="number" placeholder="輸入身高">
+          </div>
+
+          <div class="input-group">
+            <label>目前體重(kg)</label>
+            <input id="weight" type="number" placeholder="輸入體重">
+          </div>
+
+        </div>
+
+        <button>建立帳號</button>
+
+      </div>
+
+    </div>
+
+    <!-- Analysis -->
+    <div id="analysis" class="page">
+
+      <div class="topbar">
+        <h1>分析報告</h1>
+      </div>
+
+      <div class="card">
+
+        <div class="section-title">📝 生成分析報告</div>
+
+        <div class="form-grid">
+
+          <div class="input-group">
+            <label>姓名</label>
+            <input type="text" placeholder="輸入姓名">
+          </div>
+
+          <div class="input-group">
+            <label>年齡</label>
+            <input type="number" placeholder="輸入年齡">
+          </div>
+
+          <div class="input-group">
+            <label>身高</label>
+            <input type="number" placeholder="輸入身高">
+          </div>
+
+          <div class="input-group">
+            <label>體重</label>
+            <input type="number" placeholder="輸入體重">
+          </div>
+
+          <div class="input-group">
+            <label>目標體重</label>
+            <input id="targetWeight" type="number" placeholder="輸入目標體重">
+          </div>
+
+          <div class="input-group">
+            <label>目標</label>
+            <select id="goal">
+              <option>減脂</option>
+              <option>增肌</option>
+              <option>維持體態</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-grid" style="margin-top:16px;">
+
+          <div class="input-group">
+            <label>每週運動次數</label>
+            <input id="exercise" type="number" placeholder="輸入運動次數">
+          </div>
+
+          <div class="input-group">
+            <label>每日熱量</label>
+            <input id="calories" type="number" placeholder="輸入每日熱量">
+          </div>
+
+        </div>
+
+        <button onclick="generateReport()">生成分析報告</button>
+
+        <div id="report-result" class="report-result">
+          AI 分析報告將顯示在這裡。
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Predict -->
+    <div id="predict" class="page">
+
+      <div class="topbar">
+        <h1>AI 預測</h1>
+      </div>
+
+      <div class="card full-width">
+        <div class="section-title">🔮 體重預測</div>
+        <div class="chart">未來 14 天體重預測圖</div>
+      </div>
+
+    </div>
+
+    <!-- Coach -->
+    <div id="coach" class="page">
+
+      <div class="topbar">
+        <h1>AI 教練</h1>
+      </div>
+
+      <div class="card">
+
+        <div class="chat-box" id="chat-box">
+
+          <div class="message user">
+            <div class="bubble user">
+              今天吃炸雞怎麼辦？
+            </div>
+          </div>
+
+          <div class="message">
+            <div class="bubble ai">
+              建議今晚降低碳水攝取，並增加20分鐘有氧即可。
+            </div>
+          </div>
+
+        </div>
+
+        <div class="chat-input-row">
+          <input id="chat-input" type="text" placeholder="輸入你的問題...">
+          <button onclick="sendMessage()">送出</button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Profile -->
+    <div id="profile" class="page">
+
+      <div class="topbar">
+        <h1>個人資料</h1>
+      </div>
+
+      <div class="card profile">
+        <div class="avatar">👤</div>
+        <h2>使用者名稱</h2>
+        <p>目標：65kg</p>
+        <p>會員：Pro 版</p>
+        <button>修改個人資料</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    function showPage(pageId, element) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.style.display = 'none';
+      });
+
+      document.getElementById(pageId).style.display = 'block';
+
+      document.querySelectorAll('.menu-item').forEach(item => {
+        item.classList.remove('active');
+      });
+
+      element.classList.add('active');
+    }
+
+    function generateReport() {
+      const result = document.getElementById('report-result');
+
+      const weight = parseFloat(document.getElementById('weight').value) || 0;
+      const targetWeight = parseFloat(document.getElementById('targetWeight').value) || 0;
+      const exercise = parseFloat(document.getElementById('exercise').value) || 0;
+      const calories = parseFloat(document.getElementById('calories').value) || 0;
+      const goal = document.getElementById('goal').value;
+
+      let aiText = '';
+      let exerciseAdvice = '';
+      let calorieAdvice = '';
+
+      if(goal === '減脂') {
+        aiText = '目前建議進入穩定減脂模式。';
+        exerciseAdvice = exercise < 3
+          ? '建議每週提升到 4~5 次有氧運動。'
+          : '目前運動頻率良好。';
+
+        calorieAdvice = calories > 2200
+          ? '你的熱量偏高，建議降低 200~300 kcal。'
+          : '目前熱量控制良好。';
+      }
+
+      if(goal === '增肌') {
+        aiText = '目前建議進入乾淨增肌模式。';
+        exerciseAdvice = '建議增加重量訓練並降低過多有氧。';
+        calorieAdvice = calories < 2500
+          ? '建議提高熱量攝取。'
+          : '目前熱量適合增肌。';
+      }
+
+      if(goal === '維持體態') {
+        aiText = '目前體態穩定。';
+        exerciseAdvice = '建議每週維持 3 次運動。';
+        calorieAdvice = '維持目前飲食即可。';
+      }
+
+      const diff = Math.abs(weight - targetWeight);
+
+      result.innerHTML = `
+        <strong>AI 分析結果</strong><br><br>
+
+        • 目前體重：${weight} kg<br>
+        • 目標體重：${targetWeight} kg<br>
+        • 體重差距：${diff.toFixed(1)} kg<br><br>
+
+        • ${aiText}<br>
+        • ${exerciseAdvice}<br>
+        • ${calorieAdvice}<br><br>
+
+        • 建議每日蛋白質攝取：${(weight * 1.8).toFixed(0)} g<br>
+        • 建議每日運動消耗：${goal === '減脂' ? '300~500 kcal' : '150~300 kcal'}
+      `;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const chatBox = document.getElementById('chat-box');
+
+      if(input.value.trim() === '') return;
+
+      const question = input.value.toLowerCase();
+
+      let aiReply = '建議持續保持健康飲食與運動習慣。';
+
+      if(question.includes('炸雞')) {
+        aiReply = '今天如果吃炸雞，建議今晚減少碳水並增加 30 分鐘有氧。';
+      }
+      else if(question.includes('減脂')) {
+        aiReply = '減脂期間建議每日保持 300~500 kcal 熱量赤字。';
+      }
+      else if(question.includes('增肌')) {
+        aiReply = '增肌期間建議增加蛋白質攝取與重量訓練。';
+      }
+      else if(question.includes('停滯')) {
+        aiReply = '如果停滯超過兩週，建議降低 100~200 kcal。';
+      }
+      else if(question.includes('蛋白質')) {
+        aiReply = '建議每日蛋白質攝取為體重 × 1.6~2.2g。';
+      }
+      else if(question.includes('有氧')) {
+        aiReply = '建議每週進行 3~5 次有氧，每次 20~40 分鐘。';
+      }
+
+      const userMessage = `
+        <div class="message user">
+          <div class="bubble user">${input.value}</div>
+        </div>
+      `;
+
+      const aiMessage = `
+        <div class="message">
+          <div class="bubble ai">${aiReply}</div>
+        </div>
+      `;
+
+      chatBox.innerHTML += userMessage + aiMessage;
+
+      input.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('analysis').style.display = 'none';
+    document.getElementById('predict').style.display = 'none';
+    document.getElementById('coach').style.display = 'none';
+    document.getElementById('profile').style.display = 'none';
+
+  </script>
+
+  <style>
+
+    .page {
+      display: none;
+    }
+
+    .active-page {
+      display: block;
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+    .report-result {
+      margin-top: 20px;
+      background: #f3f4f6;
+      padding: 20px;
+      border-radius: 16px;
+      line-height: 1.8;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: span 1;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .main {
+        padding: 20px;
+      }
+
+      .topbar h1 {
+        font-size: 24px;
+      }
+
+      .chat-input-row {
+        flex-direction: column;
+      }
+
+      .chat-input-row button {
+        width: 100%;
+      }
+
+    }
+
+  </style>
+
+</body>
+</html>
